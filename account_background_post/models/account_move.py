@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import plaintext2html
 
 _logger = logging.getLogger(__name__)
@@ -79,7 +80,10 @@ class AccountMove(models.Model):
                 remaining_time = self.env["ir.cron"]._commit_progress(processed=1)
             except Exception as exp:
                 self.env.cr.rollback()
-                if move._reschedule_background_post():
+                if isinstance(exp, PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+                    # transient conflict: the invoice is still marked, the next run posts it
+                    _logger.info("Concurrency conflict posting invoice %s in background, retrying next run", move.id)
+                elif move._reschedule_background_post():
                     _logger.warning(
                         "Error while trying to post invoice %s in background, retry %s of %s scheduled for %s: %s",
                         move.name or move.id,
