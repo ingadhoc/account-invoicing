@@ -69,7 +69,7 @@ class BackgroundPostCommon(AccountTestInvoicingCommon, BackgroundPostInvariants)
 
         def action_post(self):
             if broken_ids & set(self.ids):
-                raise UserError(error)
+                raise error if isinstance(error, Exception) else UserError(error)
             return original(self)
 
         with patch.object(model, "action_post", action_post):
