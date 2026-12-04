@@ -1,0 +1,154 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_thermal_ticket
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 15:02+0000\n"
+"PO-Revision-Date: 2026-12-04 15:02+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_thermal_ticket
+#: model:ir.module.module,description:base.module_account_thermal_ticket
+msgid ""
+".. |company| replace:: ADHOC SA\n"
+"\n"
+".. |company_logo| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+".. |icon| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-icon.png\n"
+"\n"
+".. image:: https://img.shields.io/badge/license-AGPL--3-blue.png\n"
+"   :target: https://www.gnu.org/licenses/agpl\n"
+"   :alt: License: AGPL-3\n"
+"\n"
+"========================================\n"
+"Thermal Invoice Ticket for 80mm Printers\n"
+"========================================\n"
+"\n"
+"Adds an invoice ticket for 80mm thermal paper, built only with data of the ``account`` module, so it works with any localization.\n"
+"\n"
+"Installation\n"
+"============\n"
+"\n"
+"To install this module, you need to:\n"
+"\n"
+"#. Install the module from the Apps menu. It only depends on ``account``.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"To configure this module, you need to:\n"
+"\n"
+"#. Go to the company form and set **Show company data on thermal ticket**. When it is unchecked, the ticket omits the issuer header (logo, name, address) and the contact details of the footer.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"Open an invoice and use the **Print Thermal Ticket** button of the form. The ticket opens in its own window with the print dialog.\n"
+"\n"
+"The ticket includes:\n"
+"\n"
+"* Issuer: logo, name, branch and address. The logo is taken from the issuer, then the company, then the root company of the group; Odoo's default placeholder logo is skipped.\n"
+"* Number, date, time and due date of the invoice, and the customer data.\n"
+"* One block per line: description and amount, then quantity, unit price and discount.\n"
+"* Subtotal, taxes by group and total. When the prices include taxes, the ticket goes straight to the total.\n"
+"* Reference to the reversed document on credit notes.\n"
+"\n"
+"The report is not offered in the Print menu: the button is the only way in, so localization modules can pick their own template through ``_get_thermal_receipt_report_name()``.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Images\n"
+"------\n"
+"\n"
+"* |company| |icon|\n"
+"\n"
+"Contributors\n"
+"------------\n"
+"\n"
+"Maintainer\n"
+"----------\n"
+"\n"
+"|company_logo|\n"
+"\n"
+"This module is maintained by the |company|.\n"
+"\n"
+"To contribute to this module, please visit https://www.adhoc.com.ar.\n"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model,name:account_thermal_ticket.model_res_company
+msgid "Company"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_account_move__display_name
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_res_company__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_account_move__id
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_account_move_line__id
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_res_company__id
+msgid "ID"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model.fields,help:account_thermal_ticket.field_res_company__thermal_ticket_show_company
+msgid ""
+"If unchecked, the thermal ticket omits the issuing company header (logo, "
+"name, address) and its contact details in the footer, printing only the "
+"invoice and customer data."
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model,name:account_thermal_ticket.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model,name:account_thermal_ticket.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.view_move_form_thermal_button
+msgid "Print Thermal Ticket"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.model.fields,field_description:account_thermal_ticket.field_res_company__thermal_ticket_show_company
+msgid "Show company data on thermal ticket"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.actions.report,name:account_thermal_ticket.action_report_thermal_invoice_html
+msgid "Thermal Invoice (HTML)"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.module.module,shortdesc:base.module_account_thermal_ticket
+msgid "Thermal Invoice Ticket for 80mm Printers"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.view_company_form_thermal_ticket
+msgid "Thermal Ticket"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model:ir.module.module,summary:base.module_account_thermal_ticket
+msgid "Thermal invoice report for 80mm paper, localization independent"
+msgstr ""
