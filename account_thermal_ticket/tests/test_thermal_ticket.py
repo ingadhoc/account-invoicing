@@ -1,12 +1,21 @@
+import io
 from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools.binary import BinaryBytes
+from PIL import Image
 
 from ..models.account_move_line import AccountMoveLine
 
 REPORT = "account_thermal_ticket.report_thermal_invoice_html"
+
+
+def _png(color):
+    output = io.BytesIO()
+    Image.new("RGB", (4, 4), color).save(output, format="PNG")
+    return output.getvalue()
 
 
 @tagged("post_install", "-at_install")
@@ -88,3 +97,18 @@ class TestThermalTicket(AccountTestInvoicingCommon):
     def test_current_time_format(self):
         value = self.invoice.get_current_time_formatted()
         self.assertRegex(value, r"^\d{2}:\d{2}$")
+
+    def _header_logo_with_issuer(self, image):
+        issuer = self.env["res.partner"].create({"name": "Branch", "image_1920": BinaryBytes(image)})
+        with patch.object(type(self.invoice), "_get_thermal_header_partner", return_value=issuer):
+            return issuer, self.invoice._get_thermal_header_logo()
+
+    def test_header_logo_of_issuer(self):
+        issuer, logo = self._header_logo_with_issuer(_png("red"))
+        self.assertEqual(logo.content, issuer.image_1920.content)
+
+    def test_header_logo_skips_issuer_placeholder(self):
+        company_partner = self.invoice.company_id.partner_id
+        company_partner.image_1920 = BinaryBytes(_png("blue"))
+        __, logo = self._header_logo_with_issuer(self.env["res.company"]._get_logo().content)
+        self.assertEqual(logo.content, company_partner.image_1920.content)

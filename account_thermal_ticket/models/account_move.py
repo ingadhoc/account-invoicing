@@ -76,7 +76,8 @@ class AccountMove(models.Model):
         company_partner = self.company_id.partner_id
         if partner != company_partner and partner.image_1920:
             default_logo = self.env["res.company"]._get_logo()
-            if partner.image_1920 != default_logo:
+            # Binary values do not compare by content, so compare the bytes
+            if partner.image_1920.content != default_logo.content:
                 return partner.image_1920
         for company in (self.company_id, self.company_id.root_id):
             if not company.uses_default_logo:
