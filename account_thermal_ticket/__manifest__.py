@@ -3,7 +3,7 @@
 ##############################################################################
 {
     "name": "Thermal Invoice Ticket for 80mm Printers",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "category": "Accounting/Accounting",
     "summary": "Thermal invoice report for 80mm paper, localization independent",
     "author": "ADHOC SA",
