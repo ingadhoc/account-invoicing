@@ -30,6 +30,11 @@ class AccountInvoiceTax(models.TransientModel):
             lines.append(
                 Command.create({"tax_id": line.tax_line_id.id, "amount": line.amount_currency * sign, "new_tax": False})
             )
+        # Withholding taxes have no tax line: they are listed with their computed amount.
+        for tax, amount in move_ids[0]._get_withholding_amount_by_tax().items():
+            lines.append(
+                Command.create({"tax_id": tax.id, "amount": amount, "new_tax": False, "amount_from_withholding": True})
+            )
         res["tax_line_ids"] = lines
 
         return res
@@ -40,7 +45,7 @@ class AccountInvoiceTax(models.TransientModel):
 
         active_tax = self.tax_line_ids.mapped("tax_id")
         origin_tax = self.move_id.line_ids.filtered(lambda x: x.tax_line_id).mapped("tax_repartition_line_id.tax_id")
-        to_remove_tax = origin_tax - active_tax
+        to_remove_tax = (origin_tax | move._get_withholding_taxes()) - active_tax
         product_lines = move.invoice_line_ids.filtered(lambda x: x.display_type == "product")
         # Taxes already on some product line are not linked again: that would spread them to every line.
         to_add_tax = active_tax - origin_tax - product_lines.tax_ids
@@ -78,7 +83,9 @@ class AccountInvoiceTax(models.TransientModel):
 
         # --- 3. Apply overrides to the current tax lines ---
         other_taxes_override = {}
-        for wizard_line in self.tax_line_ids.filtered(lambda l: l.tax_id.amount_type != "fixed"):
+        for wizard_line in self.tax_line_ids.filtered(
+            lambda l: l.tax_id.amount_type != "fixed" and not l.is_withholding_tax
+        ):
             other_taxes_override[str(wizard_line.tax_id.id)] = {
                 "amount": wizard_line.amount,
                 "rate": self.move_id.invoice_currency_rate or 1.0,
@@ -97,7 +104,9 @@ class AccountInvoiceTax(models.TransientModel):
         """
         new_overrides = {}
         move = self.move_id
-        for wizard_line in self.tax_line_ids.filtered(lambda l: l.tax_id.amount_type == "fixed"):
+        for wizard_line in self.tax_line_ids.filtered(
+            lambda l: l.tax_id.amount_type == "fixed" and not l.is_withholding_tax
+        ):
             new_overrides[str(wizard_line.tax_id.id)] = {
                 "amount": wizard_line.amount,
                 "rate": self.move_id.invoice_currency_rate or 1.0,
@@ -138,6 +147,27 @@ class AccountInvoiceTaxLine(models.TransientModel):
         currency_field="currency_id",
     )
     new_tax = fields.Boolean(default=True)
+    is_withholding_tax = fields.Boolean(compute="_compute_is_withholding_tax")
+
+    @api.depends("tax_id")
+    def _compute_is_withholding_tax(self):
+        # l10n_account_withholding_tax is not a dependency: the field may not exist.
+        has_field = "is_withholding_tax" in self.env["account.tax"]._fields
+        for line in self:
+            line.is_withholding_tax = has_field and line.tax_id.is_withholding_tax
+
+    amount_from_withholding = fields.Boolean()
+
+    @api.onchange("tax_id")
+    def _onchange_tax_id_withholding(self):
+        # The computed amount of a withholding is cleared if another tax is chosen.
+        move = self.invoice_tax_id.move_id
+        if self.is_withholding_tax and move:
+            self.amount = move._get_withholding_amount_of_new_tax(self.tax_id)
+            self.amount_from_withholding = True
+        elif self.amount_from_withholding:
+            self.amount = 0.0
+            self.amount_from_withholding = False
 
     @api.depends("invoice_tax_id.tax_line_ids.tax_id")
     def _compute_existing_taxes(self):
