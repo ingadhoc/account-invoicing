@@ -6,14 +6,19 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 15:02+0000\n"
-"PO-Revision-Date: 2026-12-04 15:02+0000\n"
+"POT-Creation-Date: 2026-12-10 16:51+0000\n"
+"PO-Revision-Date: 2026-12-10 16:51+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "% disc."
+msgstr "% desc."
 
 #. module: account_thermal_ticket
 #: model:ir.module.module,description:base.module_account_thermal_ticket
@@ -87,6 +92,41 @@ msgid ""
 msgstr ""
 
 #. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span class=\"label\">Customer:</span>"
+msgstr "<span class=\"label\">Cliente:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span class=\"label\">Date:</span>"
+msgstr "<span class=\"label\">Fecha:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span class=\"label\">Due date:</span>"
+msgstr "<span class=\"label\">Vencimiento:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span class=\"label\">Number:</span>"
+msgstr "<span class=\"label\">Número:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span class=\"label\">Time:</span>"
+msgstr "<span class=\"label\">Hora:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span>Subtotal:</span>"
+msgstr "<span>Subtotal:</span>"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "<span>TOTAL:</span>"
+msgstr "<span>TOTAL:</span>"
+
+#. module: account_thermal_ticket
 #: model:ir.model,name:account_thermal_ticket.model_res_company
 msgid "Company"
 msgstr "Empresa"
@@ -104,6 +144,11 @@ msgstr "Nombre para mostrar"
 #: model:ir.model.fields,field_description:account_thermal_ticket.field_res_company__id
 msgid "ID"
 msgstr "ID"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "ITEMS"
+msgstr "ÍTEMS"
 
 #. module: account_thermal_ticket
 #: model:ir.model.fields,help:account_thermal_ticket.field_res_company__thermal_ticket_show_company
@@ -127,14 +172,34 @@ msgid "Journal Item"
 msgstr "Apunte contable"
 
 #. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "Logo"
+msgstr ""
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "Phone:"
+msgstr "Teléfono:"
+
+#. module: account_thermal_ticket
 #: model_terms:ir.ui.view,arch_db:account_thermal_ticket.view_move_form_thermal_button
 msgid "Print Thermal Ticket"
 msgstr "Imprimir ticket térmico"
 
 #. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "Related Document:"
+msgstr "Documento relacionado:"
+
+#. module: account_thermal_ticket
 #: model:ir.model.fields,field_description:account_thermal_ticket.field_res_company__thermal_ticket_show_company
 msgid "Show company data on thermal ticket"
 msgstr "Mostrar datos de la empresa en el ticket térmico"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "Thank you for your purchase"
+msgstr "Gracias por su compra"
 
 #. module: account_thermal_ticket
 #: model:ir.actions.report,name:account_thermal_ticket.action_report_thermal_invoice_html
@@ -157,3 +222,8 @@ msgid "Thermal invoice report for 80mm paper, localization independent"
 msgstr ""
 "Reporte de factura térmica para papel de 80 mm, independiente de la "
 "localización"
+
+#. module: account_thermal_ticket
+#: model_terms:ir.ui.view,arch_db:account_thermal_ticket.report_thermal_invoice_html
+msgid "x"
+msgstr ""
