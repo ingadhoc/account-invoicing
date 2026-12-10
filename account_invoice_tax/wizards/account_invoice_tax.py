@@ -130,6 +130,8 @@ class AccountInvoiceTaxLine(models.TransientModel):
         required=True,
         check_company=True,
         domain="[('type_tax_use', '=', 'purchase'), ('id', 'not in', existing_tax_ids)]",
+        # Lets localizations hide the taxes that are not chosen on an invoice.
+        context={"invoice_tax_selection": True},
     )
     company_id = fields.Many2one(related="invoice_tax_id.move_id.company_id")
     currency_id = fields.Many2one(related="invoice_tax_id.move_id.currency_id")
