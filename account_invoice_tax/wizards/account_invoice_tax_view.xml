@@ -10,7 +10,9 @@
                     <field colspan="2" nolabel="1" name="tax_line_ids">
                         <list decoration-info="new_tax == True" editable="bottom">
                             <field name="tax_id" options="{'no_create': True, 'no_edit': True}"/>
-                            <field name="amount"/>
+                            <field name="amount" readonly="is_withholding_tax" force_save="1"/>
+                            <field name="is_withholding_tax" column_invisible="True"/>
+                            <field name="amount_from_withholding" column_invisible="True"/>
                             <field name="company_id" column_invisible="True"/>
                             <field name="currency_id" column_invisible="True"/>
                             <field name="new_tax" column_invisible="True"/>
