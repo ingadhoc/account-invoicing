@@ -1,0 +1,150 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_invoice_tax_withholding
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:07+0000\n"
+"PO-Revision-Date: 2026-12-09 20:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_invoice_tax_withholding
+#: model:ir.module.module,description:base.module_account_invoice_tax_withholding
+msgid ""
+".. |company| replace:: ADHOC SA\n"
+"\n"
+".. |company_logo| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-logo.png\n"
+"   :alt: ADHOC SA\n"
+"   :target: https://www.adhoc.com.ar\n"
+"\n"
+".. |icon| image:: https://raw.githubusercontent.com/ingadhoc/maintainer-tools/master/resources/adhoc-icon.png\n"
+"\n"
+".. image:: https://img.shields.io/badge/license-AGPL--3-blue.png\n"
+"   :target: https://www.gnu.org/licenses/agpl\n"
+"   :alt: License: AGPL-3\n"
+"\n"
+"===============================\n"
+"Account Invoice Tax Withholding\n"
+"===============================\n"
+"\n"
+"This module shows the withholding taxes of a vendor bill in the \"Add/update\" tax wizard of ``account_invoice_tax``, with the amount computed by Odoo and read-only. It is installed automatically when ``account_invoice_tax`` and ``l10n_account_withholding_tax`` are both installed.\n"
+"\n"
+"Key Features\n"
+"============\n"
+"\n"
+"* **Withholding taxes listed in the wizard**: withholding taxes have no tax line on the bill, so the base wizard does not list them. This module adds one line per withholding tax set on the product lines, also when the wizard is opened again.\n"
+"* **Computed amount**: the amount of each withholding tax is the one Odoo computes for it on the bill, the same computation as the \"Withhold Due\" total, split by tax. Amounts on vendor refunds are shown with the sign of a vendor bill.\n"
+"* **Read-only amount**: the amount of a withholding tax cannot be edited in the wizard. On a line just added, it shows the amount computed as if the tax were linked to every product line.\n"
+"* **Add and remove withholding taxes**: a withholding tax added in the wizard is linked to every product line, and a withholding tax removed from the wizard is unlinked from every product line.\n"
+"* **No manual amount**: no manual amount is stored or applied for withholding taxes. Other taxes keep the behavior of ``account_invoice_tax``.\n"
+"* **Taxes set directly on the lines**: only withholding taxes set directly on the product lines are listed, not the ones inside a group of taxes.\n"
+"\n"
+"Installation\n"
+"============\n"
+"\n"
+"This module is installed automatically when ``account_invoice_tax`` and ``l10n_account_withholding_tax`` are installed.\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"No additional configuration is required.\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"1. Open a vendor bill or vendor refund in draft state.\n"
+"2. Click \"Add/update\" next to the tax totals.\n"
+"3. The wizard lists the withholding taxes of the bill with their computed amount, read-only.\n"
+"4. Add a withholding tax to link it to every product line, or remove it to unlink it from every product line.\n"
+"5. Click \"Update\" to apply the changes.\n"
+"\n"
+".. image:: https://odoo-community.org/website/image/ir.attachment/5784_f2813bd/datas\n"
+"   :alt: Try me on Runbot\n"
+"   :target: http://runbot.adhoc.com.ar/\n"
+"\n"
+"Bug Tracker\n"
+"===========\n"
+"\n"
+"Bugs are tracked on `GitHub Issues\n"
+"<https://github.com/ingadhoc/account-invoicing/issues>`_. In case of trouble, please\n"
+"check there if your issue has already been reported. If you spotted it first,\n"
+"help us smashing it by providing a detailed and welcomed feedback.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Images\n"
+"------\n"
+"\n"
+"* |company| |icon|\n"
+"\n"
+"Contributors\n"
+"------------\n"
+"\n"
+"Maintainer\n"
+"----------\n"
+"\n"
+"|company_logo|\n"
+"\n"
+"This module is maintained by the |company|.\n"
+"\n"
+"To contribute to this module, please visit https://www.adhoc.com.ar.\n"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model,name:account_invoice_tax_withholding.model_account_invoice_tax
+msgid "Account Invoice Tax"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.module.module,shortdesc:base.module_account_invoice_tax_withholding
+msgid "Account Invoice Tax Withholding"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model,name:account_invoice_tax_withholding.model_account_invoice_tax_line
+msgid "Account Invoice Tax line"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax_line__amount_from_withholding
+msgid "Amount From Withholding"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax__display_name
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax_line__display_name
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_move__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax__id
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax_line__id
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_move__id
+msgid "ID"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model.fields,help:account_invoice_tax_withholding.field_account_invoice_tax_line__is_withholding_tax
+msgid ""
+"If enabled, this tax will not affect the amount due until applied via the "
+"Pay button."
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model,name:account_invoice_tax_withholding.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_invoice_tax_withholding
+#: model:ir.model.fields,field_description:account_invoice_tax_withholding.field_account_invoice_tax_line__is_withholding_tax
+msgid "Withhold"
+msgstr ""
