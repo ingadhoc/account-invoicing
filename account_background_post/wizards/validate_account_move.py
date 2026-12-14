@@ -1,6 +1,6 @@
 import logging
 
-from odoo import _, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -10,22 +10,26 @@ class ValidateAccountMove(models.TransientModel):
     _inherit = "validate.account.move"
 
     move_ids = fields.Many2many("account.move")
-    count_inv = fields.Integer(help="Technical field to know the number of invoices selected from the wizard")
+    count_inv = fields.Integer(
+        compute="_compute_count_inv", help="Technical field to know the number of invoices selected from the wizard"
+    )
     batch_size = fields.Integer(compute="_compute_batch_size")
     force_background = fields.Integer(compute="_compute_force_background")
+
+    @api.depends("move_ids")
+    def _compute_count_inv(self):
+        """Computed, not set on default_get: action_post builds this wizard with
+        create({'move_ids': ...}), so move_ids never reaches default_get."""
+        for rec in self:
+            rec.count_inv = len(rec.move_ids)
 
     def _compute_batch_size(self):
         self.batch_size = self.env["ir.config_parameter"].sudo().get_param("account_background_post.batch_size", 20)
 
+    @api.depends("count_inv", "batch_size")
     def _compute_force_background(self):
         for rec in self:
             rec.force_background = rec.count_inv > rec.batch_size
-
-    def default_get(self, fields):
-        res = super().default_get(fields)
-        if res:
-            res["count_inv"] = len(res["move_ids"][0][2])
-        return res
 
     def action_background_post(self):
         self.move_ids._schedule_background_post()
@@ -51,7 +55,12 @@ class ValidateAccountMove(models.TransientModel):
                     )
                 )
 
-            for move in self.move_ids:
+            # Same partner flags the native wizard applies; then post without reopening the wizard
+            if self.ignore_abnormal_amount:
+                self.abnormal_amount_partner_ids.ignore_abnormal_invoice_amount = True
+            if self.ignore_abnormal_date:
+                self.abnormal_date_partner_ids.ignore_abnormal_invoice_date = True
+            for move in self.move_ids.with_context(disable_abnormal_invoice_detection=True):
                 _logger.info("Validating invoice %s", move.id)
                 move.action_post()
                 move._cr.commit()
