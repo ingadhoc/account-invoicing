@@ -1,7 +1,7 @@
 from odoo import Command, fields
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -438,3 +438,96 @@ class TestAccountInvoiceTax(AccountTestInvoicingCommon):
         self.assertAlmostEqual(subtotal["base_amount_currency"], 1210.0)
         self.assertAlmostEqual(subtotal["tax_amount_currency"], 50.0)
         self.assertAlmostEqual(subtotal["tax_groups"][0]["tax_amount_currency"], 50.0)
+
+    def _create_withholding_tax(self, amount_type="percent", amount=-2.0):
+        if "is_withholding_tax" not in self.env["account.tax"]._fields:
+            self.skipTest("l10n_account_withholding_tax is not installed")
+        return self.env["account.tax"].create(
+            {
+                "name": "Withholding %s %s" % (amount_type, amount),
+                "amount_type": amount_type,
+                "amount": amount,
+                "type_tax_use": "purchase",
+                "is_withholding_tax": True,
+                "company_id": self.env.company.id,
+            }
+        )
+
+    def _wizard_line(self, wizard, tax):
+        return wizard.tax_line_ids.filtered(lambda l: l.tax_id == tax)
+
+    def test_withholding_listed_with_computed_amount(self):
+        withholding = self._create_withholding_tax()
+        move = self._build_move("in_invoice", self.purchase_tax + withholding)
+        line = self._wizard_line(self._open_wizard(move), withholding)
+        self.assertEqual(line.amount, 20.0)
+        self.assertTrue(line.amount_readonly)
+        self.assertFalse(line.new_tax)
+
+    def test_withholding_typed_amount_is_not_stored(self):
+        withholding = self._create_withholding_tax()
+        move = self._build_move("in_invoice", self.purchase_tax)
+        wizard = self._open_wizard(move)
+        wizard.tax_line_ids = [Command.create({"tax_id": withholding.id, "amount": 50.0})]
+        wizard.action_update_tax()
+        self.assertIn(withholding, move.invoice_line_ids.tax_ids)
+        self.assertNotIn(str(withholding.id), move.tax_override_data or {})
+        self.assertEqual(move.withholding_total_amount_currency, 20.0)
+        self.assertEqual(self._wizard_line(self._open_wizard(move), withholding).amount, 20.0)
+
+    def test_withholding_removed_from_wizard(self):
+        withholding = self._create_withholding_tax()
+        move = self._build_move("in_invoice", self.purchase_tax + withholding)
+        wizard = self._open_wizard(move)
+        self._wizard_line(wizard, withholding).unlink()
+        wizard.action_update_tax()
+        self.assertEqual(move.invoice_line_ids.tax_ids, self.purchase_tax)
+        self.assertFalse(self._wizard_line(self._open_wizard(move), withholding))
+
+    def test_zero_tax_without_tax_line_is_not_listed(self):
+        exempt_tax = self.env["account.tax"].create(
+            {
+                "name": "Exempt 0",
+                "amount_type": "percent",
+                "amount": 0.0,
+                "type_tax_use": "purchase",
+                "company_id": self.env.company.id,
+            }
+        )
+        move = self._build_move("in_invoice", self.purchase_tax + exempt_tax)
+        self.assertFalse(self._wizard_line(self._open_wizard(move), exempt_tax))
+
+    def _wizard_form(self, move):
+        return Form(self.env["account.invoice.tax"].with_context(active_model="account.move", active_ids=move.ids))
+
+    def test_new_withholding_is_readonly_with_computed_amount(self):
+        withholding = self._create_withholding_tax()
+        move = self._build_move("in_invoice", self.purchase_tax)
+        with self._wizard_form(move) as wizard_form:
+            with wizard_form.tax_line_ids.new() as line:
+                line.tax_id = withholding
+                self.assertEqual(line.amount, 20.0)
+                with self.assertRaises(AssertionError):
+                    line.amount = 50.0
+        wizard_form.save().action_update_tax()
+        self.assertIn(withholding, move.invoice_line_ids.tax_ids)
+        self.assertNotIn(str(withholding.id), move.tax_override_data or {})
+        self.assertEqual(move.withholding_total_amount_currency, 20.0)
+
+    def test_new_common_tax_stays_editable(self):
+        move = self._build_move("in_invoice", self.purchase_tax)
+        with self._wizard_form(move) as wizard_form:
+            with wizard_form.tax_line_ids.new() as line:
+                line.tax_id = self.fixed_tax
+                line.amount = 7.0
+        wizard_form.save().action_update_tax()
+        self.assertEqual(move.tax_override_data, {str(self.fixed_tax.id): {"amount": 7.0, "rate": 1.0}})
+
+    def test_fixed_withholding_does_not_store_override(self):
+        withholding = self._create_withholding_tax("fixed", -5.0)
+        move = self._build_move("in_invoice", self.purchase_tax + withholding)
+        wizard = self._open_wizard(move)
+        self.assertEqual(self._wizard_line(wizard, withholding).amount, 5.0)
+        wizard.action_update_tax()
+        self.assertFalse(move.tax_override_data)
+        self.assertIn(withholding, move.invoice_line_ids.tax_ids)
