@@ -12,6 +12,63 @@ class AccountMove(models.Model):
     # recomputed automatically.
     tax_override_data = fields.Json()
 
+    def _get_withholding_taxes(self):
+        """Return the withholding taxes set on the product lines.
+
+        ``l10n_account_withholding_tax`` is not a dependency: without it there are none.
+        """
+        if "is_withholding_tax" not in self.env["account.tax"]._fields:
+            return self.env["account.tax"]
+        product_lines = self.invoice_line_ids.filtered(lambda l: l.display_type == "product")
+        return product_lines.tax_ids.filtered("is_withholding_tax")
+
+    def _get_withholding_amount_by_tax(self):
+        """Return the withholding amount of each withholding tax set on the product lines.
+
+        Same computation as ``_compute_withholding_total_amount``, split by tax.
+        """
+        self.ensure_one()
+        AccountTax = self.env["account.tax"]
+        withholding_taxes = self._get_withholding_taxes()
+        amounts = {tax: 0.0 for tax in withholding_taxes}
+        for line in self.invoice_line_ids.filtered(
+            lambda l: l.display_type == "product" and l.tax_ids & withholding_taxes
+        ):
+            base_line = AccountTax._prepare_base_line_for_taxes_computation(
+                line,
+                price_unit=line.price_unit,
+                quantity=line.quantity,
+                currency_id=self.currency_id,
+                calculate_withholding_taxes=True,
+            )
+            AccountTax._add_tax_details_in_base_line(base_line, self.company_id)
+            AccountTax._round_base_lines_tax_details([base_line], self.company_id)
+            for tax_data in base_line["tax_details"]["taxes_data"]:
+                if tax_data["tax"] in withholding_taxes:
+                    amounts[tax_data["tax"]] += tax_data["tax_amount_currency"]
+        return {tax: self.currency_id.round(-amount) for tax, amount in amounts.items()}
+
+    def _get_withholding_amount_of_new_tax(self, tax):
+        """Return the amount of withholding ``tax`` if it is linked to every product line, as the wizard does."""
+        self.ensure_one()
+        AccountTax = self.env["account.tax"]
+        amount = 0.0
+        for line in self.invoice_line_ids.filtered(lambda l: l.display_type == "product"):
+            base_line = AccountTax._prepare_base_line_for_taxes_computation(
+                line,
+                tax_ids=line.tax_ids | tax,
+                price_unit=line.price_unit,
+                quantity=line.quantity,
+                currency_id=self.currency_id,
+                calculate_withholding_taxes=True,
+            )
+            AccountTax._add_tax_details_in_base_line(base_line, self.company_id)
+            AccountTax._round_base_lines_tax_details([base_line], self.company_id)
+            for tax_data in base_line["tax_details"]["taxes_data"]:
+                if tax_data["tax"] == tax:
+                    amount += tax_data["tax_amount_currency"]
+        return self.currency_id.round(-amount)
+
     def sync_tax_override_from_tax_totals(self):
         """Rebuild ``tax_override_data`` from the current ``tax_totals`` widget value.
 
