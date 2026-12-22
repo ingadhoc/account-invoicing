@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record id="view_account_invoice_tax" model="ir.ui.view">
+        <field name="name">account.invoice.tax.form.withholding</field>
+        <field name="model">account.invoice.tax</field>
+        <field name="inherit_id" ref="account_invoice_tax.view_account_invoice_tax"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="attributes">
+                <attribute name="readonly">is_withholding_tax</attribute>
+                <attribute name="force_save">1</attribute>
+            </field>
+            <field name="amount" position="after">
+                <field name="is_withholding_tax" column_invisible="True"/>
+                <field name="amount_from_withholding" column_invisible="True"/>
+            </field>
+        </field>
+    </record>
+</odoo>
